@@ -225,7 +225,7 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
 
         // Fetch Shared Watchlist Records from Database
         async function fetchWatchlist() {
-            const { data, error } = await supabase.from('watchlist').select('*').order('priority', { ascending: true });
+            const { data, error } = await supabaseClient.from('watchlist').select('*').order('priority', { ascending: true });
             if (!error && data) {
                 watchlist = data;
                 renderBoard();
@@ -234,7 +234,7 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
 
         // Setup PostGres Database Realtime Updates
         function setupRealtimeSync() {
-            supabase.channel('custom-all-channel')
+            supabaseClient.channel('custom-all-channel')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'watchlist' }, () => {
                 fetchWatchlist();
             })
@@ -339,7 +339,7 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
             if (direction === 'left' && currIdx > 0) item.status = stages[currIdx - 1];
             else if (direction === 'right' && currIdx < stages.length - 1) item.status = stages[currIdx + 1];
             
-            await supabase.from('watchlist').update({ status: item.status }).eq('id', id);
+            await supabaseClient.from('watchlist').update({ status: item.status }).eq('id', id);
             fetchWatchlist();
         }
 
@@ -347,7 +347,7 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
         async function handleDrop(ev, newStatus) {
             ev.preventDefault();
             const itemId = parseInt(ev.dataTransfer.getData('text/plain'));
-            await supabase.from('watchlist').update({ status: newStatus }).eq('id', itemId);
+            await supabaseClient.from('watchlist').update({ status: newStatus }).eq('id', itemId);
             fetchWatchlist();
         }
 
@@ -437,10 +437,10 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
             const payload = { title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
 
             if (editId) {
-                const { error } = await supabase.from('watchlist').update(payload).eq('id', editId);
+                const { error } = await supabaseClient.from('watchlist').update(payload).eq('id', editId);
                 if (error) showCustomAlert("Failed to update entry: " + error.message, "Error");
             } else {
-                const { error } = await supabase.from('watchlist').insert([payload]);
+                const { error } = await supabaseClient.from('watchlist').insert([payload]);
                 if (error) showCustomAlert("Failed to add entry: " + error.message, "Error");
             }
             toggleAddModal(false);
@@ -450,7 +450,7 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
         function deleteItem(id) {
             const item = watchlist.find(i => i.id === id); if (!item) return;
             showCustomConfirm(`Are you sure you want to delete "${item.title}"?`, "Delete Confirmation", async () => {
-                await supabase.from('watchlist').delete().eq('id', id);
+                await supabaseClient.from('watchlist').delete().eq('id', id);
                 fetchWatchlist();
             });
         }
@@ -461,11 +461,11 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
             if (newEp < 0) newEp = 0;
             if (item.total_eps && newEp > item.total_eps) newEp = item.total_eps;
             
-            await supabase.from('watchlist').update({ current_ep: newEp }).eq('id', id);
+            await supabaseClient.from('watchlist').update({ current_ep: newEp }).eq('id', id);
             
             if (item.total_eps && newEp === item.total_eps && item.status !== 'completed') {
                 showCustomConfirm(`🎉 You have completed "${item.title}"! Move it to the Completed board?`, "Series Completed", async () => {
-                    await supabase.from('watchlist').update({ status: 'completed' }).eq('id', id);
+                    await supabaseClient.from('watchlist').update({ status: 'completed' }).eq('id', id);
                     fetchWatchlist();
                 });
             }
