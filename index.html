@@ -187,11 +187,12 @@
     </div>
 
     <script>
-        // 🛠️ Insert your exact Supabase credentials here 🛠️
+        //  正確不會衝突的代碼
         const SUPABASE_URL = "https://lpunamliuixuvtwfduhn.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB";
-        
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB"; // 記得之後要換成你專屬的 Anon Key 喔！
+
+// 這裡改成 supabaseClient
+const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         let watchlist = [];
         let uploadedBase64Buffer = "";
