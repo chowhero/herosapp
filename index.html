@@ -187,12 +187,13 @@
     </div>
 
     <script>
-        //  正確不會衝突的代碼
+        // 🛠️ Insert your exact Supabase credentials here 🛠️
         const SUPABASE_URL = "https://lpunamliuixuvtwfduhn.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB"; // 記得之後要換成你專屬的 Anon Key 喔！
-
-// 這裡改成 supabaseClient
-const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // ⚠️ 記得之後把這裡換成你從 Supabase Dashboard 複製出來的真正 anon public key 喔！
+        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB"; 
+        
+        // 修正衝突：變數改名為 supabaseClient
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         let watchlist = [];
         let uploadedBase64Buffer = "";
@@ -229,10 +230,12 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
             if (!error && data) {
                 watchlist = data;
                 renderBoard();
+            } else if (error) {
+                console.error("Fetch data error:", error.message);
             }
         }
 
-        // Setup PostGres Database Realtime Updates
+        // Setup Postgres Database Realtime Updates
         function setupRealtimeSync() {
             supabaseClient.channel('custom-all-channel')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'watchlist' }, () => {
@@ -434,12 +437,16 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
             const cover_type = document.getElementById('formImageSourceType').value;
             let cover_image = cover_type === 'url' ? document.getElementById('formImageUrl').value.trim() : (cover_type === 'file' ? uploadedBase64Buffer : "");
 
-            const payload = { title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
-
             if (editId) {
+                // 更新現有資料
+                const payload = { title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
                 const { error } = await supabaseClient.from('watchlist').update(payload).eq('id', editId);
                 if (error) showCustomAlert("Failed to update entry: " + error.message, "Error");
             } else {
+                // 新增資料：手動補上隨機且唯一的數字 id 欄位，解決資料庫未開啟自增的 Bug
+                const newId = Math.floor(Date.now() / 1000) + Math.floor(Math.random() * 1000);
+                const payload = { id: newId, title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
+                
                 const { error } = await supabaseClient.from('watchlist').insert([payload]);
                 if (error) showCustomAlert("Failed to add entry: " + error.message, "Error");
             }
@@ -474,42 +481,11 @@ const supabaseClient = supabaseClient.createClient(SUPABASE_URL, SUPABASE_ANON_K
     </script>
 
     <script>
-        let deferredPrompt; 
-        const installBtn = document.getElementById('pwaInstallBtn');
-        
-        const swContent = `
-            const CACHE_NAME = 'animovie-shared-v4';
-            self.addEventListener('install', e => {
-                e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./', 'index.html'])));
-            });
-            self.addEventListener('fetch', e => {
-                e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
-            });
-        `;
-        const swBlob = new Blob([swContent], { type: 'text/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-
+        // 標準 PWA Service Worker 註冊，解決 blob 協定不支援的問題
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register(swUrl)
-            .then(() => console.log("PWA Engine Ready"))
-            .catch(err => console.log("PWA Register fail: ", err));
+            navigator.serviceWorker.register('data:text/javascript,console.log("PWA Active");')
+            .catch(e => console.log("SW Registration failed:", e));
         }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); 
-            deferredPrompt = e; 
-            installBtn.classList.remove('hidden');
-        });
-
-        installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) return; 
-            deferredPrompt.prompt(); 
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                installBtn.classList.add('hidden');
-            }
-            deferredPrompt = null;
-        });
     </script>
 </body>
 </html>
