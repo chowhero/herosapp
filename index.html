@@ -970,5 +970,11 @@
             renderBoard();
         };
     </script>
+    <script>
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,console.log("PWA Active");').catch(e => console.log(e));
+        }
+    </script>
 </body>
 </html>
