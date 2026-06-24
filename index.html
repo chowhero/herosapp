@@ -7,9 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     
-    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22AniMovie%20Tracker%22,%22short_name%22:%22AniMovie%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230b0f19%22,%22theme_color%22:%22%230b0f19%22,%22icons%22:[{%22src%22:%22https://cdn-icons-png.flaticon.com/512/3658/3658959.png%22,%22sizes%22:%22512x512%22,%22type%22:%22image/png%22,%22purpose%22:%22any%20maskable%22}]}">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22AniMovie%20Tracker%22,%22short_name%22:%22AniMovie%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230b0f19%22,%22theme_color%22:%22%230b0f19%22,%22icons%22:[{%22src%22:%22https://cdn-icons-png.flaticon.com/512/3658/3658959.png%22,%22sizes%22:%22512x512%22,%22type%22:%22image/png%22}]}">
     
-    <title>AniMovie Tracker (Supabase Sync)</title>
+    <title>AniMovie Tracker (Shared Cloud Edition)</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
@@ -26,85 +26,58 @@
         .scroll-snap-align-center { scroll-snap-align: center; }
     </style>
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500">
 
-    <div id="authContainer" class="fixed inset-0 bg-[#0b0f19] z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 p-6 sm:p-8 rounded-2xl w-full max-w-md shadow-2xl space-y-6">
-            <div class="text-center space-y-2">
-                <div class="inline-block bg-gradient-to-tr from-indigo-500 to-pink-500 p-3 rounded-xl shadow-lg">
-                    <i class="fa-solid fa-clapperboard text-white text-2xl"></i>
-                </div>
-                <h2 class="text-xl font-black bg-gradient-to-r from-white to-indigo-400 bg-clip-text text-transparent">AniMovie Cloud Sync</h2>
-                <p class="text-xs text-slate-400">登入以啟用 Samsung 手機與雲端同步</p>
-            </div>
-            <form onsubmit="handleAuth(event)" class="space-y-4">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Email</label>
-                    <input type="email" id="authEmail" required class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
-                    <input type="password" id="authPassword" required class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
-                </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" onclick="authMode='login'" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20">登入</button>
-                    <button type="submit" onclick="authMode='signup'" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 font-bold rounded-xl text-sm text-slate-300 transition-all">註冊</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="appContainer" class="hidden flex-col min-h-screen">
+    <div id="appContainer" class="flex flex-col min-h-screen">
         <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-40 px-4 py-3.5">
             <div class="max-w-7xl mx-auto flex flex-row justify-between items-center gap-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="bg-gradient-to-tr from-indigo-500 to-pink-500 p-2 rounded-xl">
+                    <div class="bg-gradient-to-tr from-indigo-500 to-pink-500 p-2 rounded-xl shadow-lg">
                         <i class="fa-solid fa-clapperboard text-white text-base"></i>
                     </div>
                     <div>
-                        <h1 class="text-base font-black bg-gradient-to-r from-white to-indigo-400 bg-clip-text text-transparent">AniMovie Tracker</h1>
-                        <p id="userEmailBadge" class="text-[10px] text-indigo-400 font-medium">Syncing...</p>
+                        <h1 class="text-base sm:text-xl font-black bg-gradient-to-r from-white to-indigo-400 bg-clip-text text-transparent">AniMovie Tracker</h1>
+                        <p class="text-[10px] text-emerald-400 font-medium">☁️ Shared Cloud Realtime Sync Active</p>
                     </div>
                 </div>
                 
                 <div class="flex items-center gap-2">
-                    <button id="pwaInstallBtn" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-download"></i> 安裝 App
+                    <button id="pwaInstallBtn" class="hidden bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold px-3 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-lg active:scale-95 animate-pulse">
+                        <i class="fa-solid fa-download"></i> Install App
                     </button>
-                    <button onclick="toggleAddModal(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-                        <i class="fa-solid fa-plus text-[10px]"></i> Add Item
+                    <button onclick="toggleAddModal(true)" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
+                        <i class="fa-solid fa-plus text-[10px]"></i> Add Title
                     </button>
-                    <button onclick="handleLogout()" class="bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-red-400 w-8 h-8 rounded-xl flex items-center justify-center text-xs transition-all" title="登出"><i class="fa-solid fa-right-from-bracket"></i></button>
                 </div>
             </div>
         </header>
 
         <section class="max-w-7xl mx-auto w-full px-4 pt-4 pb-2">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-indigo-950/50 text-indigo-400 text-sm"><i class="fa-solid fa-hourglass-start"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Plan</p><h3 id="stat-plan" class="text-base font-extrabold">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-blue-950/50 text-blue-400 text-sm"><i class="fa-solid fa-play"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Watching</p><h3 id="stat-watching" class="text-base font-extrabold">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-emerald-950/50 text-emerald-400 text-sm"><i class="fa-solid fa-circle-check"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Completed</p><h3 id="stat-completed" class="text-base font-extrabold">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-slate-800/50 text-slate-400 text-sm"><i class="fa-solid fa-box-archive"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">On Hold</p><h3 id="stat-hold" class="text-base font-extrabold">0</h3></div></div>
+                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-indigo-950/50 text-indigo-400 text-sm"><i class="fa-solid fa-hourglass-start"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Plan</p><h3 id="stat-plan" class="text-base font-extrabold text-slate-100">0</h3></div></div>
+                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-blue-950/50 text-blue-400 text-sm"><i class="fa-solid fa-play"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Watching</p><h3 id="stat-watching" class="text-base font-extrabold text-slate-100">0</h3></div></div>
+                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-emerald-950/50 text-emerald-400 text-sm"><i class="fa-solid fa-circle-check"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Completed</p><h3 id="stat-completed" class="text-base font-extrabold text-slate-100">0</h3></div></div>
+                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-slate-800/50 text-slate-400 text-sm"><i class="fa-solid fa-box-archive"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">On Hold</p><h3 id="stat-hold" class="text-base font-extrabold text-slate-100">0</h3></div></div>
             </div>
         </section>
 
         <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-4 overflow-hidden flex flex-col">
             <div class="flex flex-col md:flex-row gap-4 overflow-x-auto pb-4 flex-grow items-stretch h-full min-h-[500px] scroll-snap-x">
-                <div class="flex-1 min-w-[285px] md:min-w-[230px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
                     <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span><h2 class="font-extrabold text-xs text-slate-200">⏳ Plan to Watch</h2></div><span id="badge-plan" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-plan" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'plan')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1"></div>
+                    <div id="col-plan" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'plan')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
                 </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[230px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
                     <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span><h2 class="font-extrabold text-xs text-slate-200">📺 Watching</h2></div><span id="badge-watching" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-watching" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'watching')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1"></div>
+                    <div id="col-watching" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'watching')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
                 </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[230px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
                     <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><h2 class="font-extrabold text-xs text-slate-200">🎉 Completed</h2></div><span id="badge-completed" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-completed" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'completed')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1"></div>
+                    <div id="col-completed" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'completed')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
                 </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[230px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
                     <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-600"></span><h2 class="font-extrabold text-xs text-slate-200">📁 On Hold</h2></div><span id="badge-hold" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-hold" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'hold')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1"></div>
+                    <div id="col-hold" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'hold')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
                 </div>
             </div>
         </main>
@@ -113,26 +86,27 @@
     <div id="itemModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-5 py-4 border-b border-slate-800/80 flex justify-between items-center bg-slate-950/40">
-                <h3 id="modalTitle" class="text-sm font-bold text-slate-100 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-500"></i> Add New Title</h3>
+                <h3 id="modalTitle" class="text-sm font-bold text-slate-100 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-500"></i> Add New Entry</h3>
                 <button onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-200 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-800/50"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
+            
             <form onsubmit="saveItem(event)" class="p-5 space-y-4 overflow-y-auto">
                 <input type="hidden" id="editId" value="">
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Title / Name</label>
-                    <input type="text" id="formTitle" required placeholder="e.g., LOOK BACK" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Title / Name</label>
+                    <input type="text" id="formTitle" required placeholder="e.g., LOOK BACK" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Type</label>
-                        <select id="formType" onchange="toggleFormFields()" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Type</label>
+                        <select id="formType" onchange="toggleFormFields()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                             <option value="movie">🎬 Movie</option>
                             <option value="anime">📺 Anime Series</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Status</label>
-                        <select id="formStatus" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Status</label>
+                        <select id="formStatus" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                             <option value="plan">⏳ Plan to Watch</option>
                             <option value="watching">📺 Watching</option>
                             <option value="completed">🎉 Completed</option>
@@ -142,40 +116,69 @@
                 </div>
                 <div id="animeOnlyFields" class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Current Ep</label>
-                        <input type="number" id="formCurrentEp" min="0" value="0" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Current Episode</label>
+                        <input type="number" id="formCurrentEp" min="0" value="0" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Total Eps</label>
-                        <input type="number" id="formTotalEps" min="0" value="12" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Total Episodes</label>
+                        <input type="number" id="formTotalEps" min="0" value="12" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Priority (1 = Top)</label>
-                        <input type="number" id="formPriority" min="1" max="99" value="1" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Priority Rank (1=Top)</label>
+                        <input type="number" id="formPriority" min="1" max="99" value="1" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Season / Year</label>
-                        <input type="text" id="formSeason" placeholder="e.g., Spring 2026" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Season / Release Year</label>
+                        <input type="text" id="formSeason" placeholder="e.g., Spring 2026" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cover Design</label>
+                    <select id="formImageSourceType" onchange="toggleImageInputFields()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <option value="none">✨ Auto-Generated Gradient</option>
+                        <option value="url">🌐 Web Image URL</option>
+                        <option value="file">📁 Upload Local Image File</option>
+                    </select>
+                    <div id="imageInputUrl" class="hidden">
+                        <input type="url" id="formImageUrl" placeholder="Paste image link URL here..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    </div>
+                    <div id="imageInputFile" class="hidden">
+                        <input type="file" id="formImageFile" accept="image/*" onchange="handleImageFileUpload(event)" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-400 text-xs file:bg-slate-800 file:text-indigo-400 file:border-0 file:rounded file:px-2 file:py-1">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Thoughts / Notes</label>
-                    <textarea id="formNotes" rows="2" placeholder="Write thoughts..." class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm resize-none"></textarea>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">AniList / External Link</label>
+                    <input type="url" id="formExternalLink" placeholder="https://..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Rating (1-5 Stars)</label>
+                    <select id="formRating" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <option value="0">☆☆☆☆☆ (Not Rated)</option>
+                        <option value="1">★☆☆☆☆</option>
+                        <option value="2">★★☆☆☆</option>
+                        <option value="3">★★★☆☆</option>
+                        <option value="4">★★★★☆</option>
+                        <option value="5">★★★★★</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">My Thoughts / Review Notes</label>
+                    <textarea id="formNotes" rows="2" placeholder="Write down your thoughts or summary..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm resize-none"></textarea>
                 </div>
                 <div class="pt-4 border-t border-slate-800/80 flex justify-end gap-3">
                     <button type="button" onclick="toggleAddModal(false)" class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-xl text-xs text-white">Save Item</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 font-bold rounded-xl text-xs text-white">Save Entry</button>
                 </div>
             </form>
         </div>
     </div>
 
     <div id="customDialog" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-6 text-center space-y-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-6 text-center space-y-4 shadow-2xl">
             <h4 id="dialogTitle" class="text-base font-extrabold text-slate-100"></h4>
-            <p id="dialogMessage" class="text-xs text-slate-400"></p>
+            <p id="dialogMessage" class="text-xs text-slate-400 leading-relaxed"></p>
             <div class="pt-2 flex gap-3 justify-center">
                 <button id="dialogBtnCancel" class="hidden px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300">Cancel</button>
                 <button id="dialogBtnConfirm" class="px-5 py-2 bg-indigo-600 font-bold rounded-xl text-xs text-white">Confirm</button>
@@ -184,52 +187,42 @@
     </div>
 
     <script>
-        // 配置你的 Supabase 憑證 🛠️
-        const SUPABASE_URL = "YOUR_SUPABASE_URL";
-        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        // 🛠️ Insert your exact Supabase credentials here 🛠️
+        const SUPABASE_URL = "https://lpunamliuixuvtwfduhn.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB";
         
         const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         let watchlist = [];
-        let authMode = 'login';
-        let currentUser = null;
+        let uploadedBase64Buffer = "";
 
-        // 監聽 Supabase 登入狀態
-        supabase.auth.onAuthStateChange((event, session) => {
-            if (session) {
-                currentUser = session.user;
-                document.getElementById('authContainer').classList.add('hidden');
-                document.getElementById('appContainer').classList.replace('hidden', 'flex');
-                document.getElementById('userEmailBadge').innerText = `☁️ 已同步: ${currentUser.email}`;
-                fetchWatchlist();
-            } else {
-                currentUser = null;
-                document.getElementById('authContainer').classList.remove('hidden');
-                document.getElementById('appContainer').classList.replace('flex', 'hidden');
-            }
-        });
-
-        // 登入 / 註冊 處理
-        async function handleAuth(e) {
-            e.preventDefault();
-            const email = document.getElementById('authEmail').value;
-            const password = document.getElementById('authPassword').value;
-            
-            if (authMode === 'signup') {
-                const { error } = await supabase.auth.signUp({ email, password });
-                if (error) alert("註冊失敗: " + error.message);
-                else alert("註冊成功！如果需要驗證，請檢查信箱。");
-            } else {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
-                if (error) alert("登入失敗: " + error.message);
-            }
+        function showCustomAlert(message, title = "System Notification") {
+            const dialog = document.getElementById('customDialog');
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogMessage').innerText = message;
+            document.getElementById('dialogBtnCancel').classList.add('hidden');
+            document.getElementById('dialogBtnConfirm').onclick = () => dialog.classList.replace('flex', 'hidden');
+            dialog.classList.replace('hidden', 'flex');
         }
 
-        async function handleLogout() {
-            await supabase.auth.signOut();
+        function showCustomConfirm(message, title, onConfirm) {
+            const dialog = document.getElementById('customDialog');
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogMessage').innerText = message;
+            const btnCancel = document.getElementById('dialogBtnCancel');
+            btnCancel.classList.remove('hidden');
+            btnCancel.onclick = () => dialog.classList.replace('flex', 'hidden');
+            document.getElementById('dialogBtnConfirm').onclick = () => { dialog.classList.replace('flex', 'hidden'); onConfirm(); };
+            dialog.classList.replace('hidden', 'flex');
         }
 
-        // 讀取雲端資料庫資料
+        // Initialize App Configuration on Load
+        window.onload = function() {
+            fetchWatchlist();
+            setupRealtimeSync();
+        };
+
+        // Fetch Shared Watchlist Records from Database
         async function fetchWatchlist() {
             const { data, error } = await supabase.from('watchlist').select('*').order('priority', { ascending: true });
             if (!error && data) {
@@ -238,50 +231,81 @@
             }
         }
 
+        // Setup PostGres Database Realtime Updates
+        function setupRealtimeSync() {
+            supabase.channel('custom-all-channel')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'watchlist' }, () => {
+                fetchWatchlist();
+            })
+            .subscribe();
+        }
+
         function generateCoverStyle(title) {
-            const colors = [["#3b82f6", "#1d4ed8"], ["#ec4899", "#be185d"], ["#8b5cf6", "#6d28d9"]];
+            const colors = [["#3b82f6", "#1d4ed8"], ["#ec4899", "#be185d"], ["#8b5cf6", "#6d28d9"], ["#10b981", "#047857"]];
             let hash = 0; for (let i = 0; i < title.length; i++) { hash = title.charCodeAt(i) + ((hash << 5) - hash); }
             return `linear-gradient(135deg, ${colors[Math.abs(hash) % colors.length][0]} 0%, ${colors[Math.abs(hash) % colors.length][1]} 100%)`;
         }
 
         function createCardHTML(item) {
             const card = document.createElement('div');
-            card.className = "bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-md flex flex-col group relative";
+            card.className = "bg-slate-900 border border-slate-800/80 rounded-xl overflow-hidden shadow-md flex flex-col cursor-grab active:cursor-grabbing relative group";
             card.setAttribute('draggable', 'true');
-            card.ondragstart = (e) => { e.dataTransfer.setData('text/plain', item.id); };
+            card.setAttribute('id', `card-${item.id}`);
+            card.ondragstart = (e) => { e.dataTransfer.setData('text/plain', item.id); card.classList.add('dragging'); };
+            card.ondragend = () => card.classList.remove('dragging');
 
-            let finalCoverStyle = `background: ${generateCoverStyle(item.title)}`;
+            let finalCoverStyle = ((item.cover_type === 'url' || item.cover_type === 'file') && item.cover_image) ? `background-image: url('${item.cover_image}'); background-size: cover; background-position: center;` : `background: ${generateCoverStyle(item.title)}`;
             const isAnime = item.type === 'anime';
+            
+            let starsHTML = '';
+            for (let s = 1; s <= 5; s++) { starsHTML += s <= item.rating ? '<i class="fa-solid fa-star text-amber-400 text-[10px]"></i>' : '<i class="fa-regular fa-star text-slate-600 text-[10px]"></i>'; }
+            let finalLink = item.external_link || (isAnime ? `https://anilist.co/search/anime?search=${encodeURIComponent(item.title)}` : `https://letterboxd.com/search/${encodeURIComponent(item.title)}/`);
 
             card.innerHTML = `
                 <div class="h-24 relative p-3 flex flex-col justify-between" style="${finalCoverStyle}">
-                    <span class="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur bg-slate-900/85 self-start">${isAnime ? '📺 Anime' : '🎬 Movie'}</span>
-                    <span class="text-[9px] bg-indigo-600 text-white font-extrabold px-2 py-0.5 rounded-full self-end">Rank: ${item.priority}</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 to-transparent"></div>
+                    <div class="flex justify-between items-start z-10 w-full">
+                        <span class="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur bg-slate-900/85 ${isAnime ? 'text-blue-300' : 'text-emerald-300'}">${isAnime ? '📺 Anime' : '🎬 Movie'}</span>
+                        <div class="flex backdrop-blur bg-slate-900/80 px-1 py-0.5 rounded-md border border-slate-800">${starsHTML}</div>
+                    </div>
+                    <div class="z-10 flex justify-between items-end w-full">
+                        <p class="text-[9px] text-slate-300 truncate max-w-[120px]">${item.season || 'TBD'}</p>
+                        <span class="text-[9px] bg-indigo-600 text-white font-extrabold px-1.5 py-0.5 rounded-full">Rank: ${item.priority}</span>
+                    </div>
                 </div>
                 <div class="p-3 flex flex-col justify-between flex-grow">
                     <div>
-                        <h4 class="font-bold text-slate-100 text-xs sm:text-sm line-clamp-1">${item.title}</h4>
-                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 italic">${item.notes || 'No notes...'}</p>
+                        <div class="flex justify-between items-center gap-1">
+                            <h4 class="font-bold text-slate-100 text-xs sm:text-sm line-clamp-1 flex-1">${item.title}</h4>
+                            <a href="${finalLink}" target="_blank" class="text-[10px] text-indigo-400 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 italic">${item.notes ? `"${item.notes}"` : 'No review notes yet...'}</p>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-800 flex flex-col gap-1 w-full">
+                    <div class="mt-3 pt-2 border-t border-slate-800/80 flex flex-col gap-1 w-full">
                         ${isAnime ? `
                             <div class="flex justify-between items-center text-[11px]">
-                                <span>Progress: <strong>${item.current_ep} / ${item.total_eps}</strong> eps</span>
+                                <span class="text-slate-400">Progress: <strong>${item.current_ep} / ${item.total_eps}</strong> eps</span>
+                                <span class="text-[10px] text-indigo-400 font-bold">${item.total_eps ? Math.round((item.current_ep/item.total_eps)*100) + '%' : '0%'}</span>
                             </div>
-                            <div class="flex gap-1 mt-1">
-                                <button onclick="changeEpisode(${item.id}, -1)" class="px-2 py-0.5 bg-slate-950 rounded text-xs">-</button>
-                                <button onclick="changeEpisode(${item.id}, 1)" class="px-2 py-0.5 bg-slate-950 rounded text-xs">+</button>
+                            <div class="w-full bg-slate-950 h-1 rounded-full overflow-hidden mt-0.5">
+                                <div class="bg-indigo-500 h-full transition-all" style="width: ${item.total_eps ? (item.current_ep/item.total_eps)*100 : 0}%"></div>
                             </div>
-                        ` : ''}
+                            <div class="flex gap-1 mt-2">
+                                <button onclick="changeEpisode(${item.id}, -1)" class="w-6 h-6 bg-slate-950 hover:bg-slate-800 rounded text-xs text-slate-300">-</button>
+                                <button onclick="changeEpisode(${item.id}, 1)" class="w-6 h-6 bg-slate-950 hover:bg-slate-800 rounded text-xs text-slate-300">+</button>
+                            </div>
+                        ` : `
+                            <div class="text-[11px] text-slate-500 italic flex items-center gap-1"><i class="fa-solid fa-film text-[10px]"></i> Feature Film Length</div>
+                        `}
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-800 flex justify-between items-center">
+                    <div class="mt-3 pt-2 border-t border-slate-800/80 flex justify-between items-center">
                         <div class="flex gap-1">
                             <button onclick="editItem(${item.id})" class="text-xs text-slate-400 hover:text-slate-200"><i class="fa-solid fa-pencil"></i></button>
-                            <button onclick="deleteItem(${item.id})" class="text-xs text-slate-400 hover:text-red-400 ml-2"><i class="fa-solid fa-trash-can"></i></button>
+                            <button onclick="deleteItem(${item.id})" class="text-xs text-slate-400 hover:text-red-400 ml-2.5"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                         <div class="flex gap-1">
-                            <button onclick="shiftColumn(${item.id}, 'left')" class="px-1.5 py-0.5 bg-slate-950 rounded text-[10px]">&lt;</button>
-                            <button onclick="shiftColumn(${item.id}, 'right')" class="px-1.5 py-0.5 bg-slate-950 rounded text-[10px]">&gt;</button>
+                            <button onclick="shiftColumn(${item.id}, 'left')" class="px-1.5 py-0.5 bg-slate-950 border border-slate-800 rounded text-[10px] text-slate-400 hover:text-slate-200">&lt;</button>
+                            <button onclick="shiftColumn(${item.id}, 'right')" class="px-1.5 py-0.5 bg-slate-950 border border-slate-800 rounded text-[10px] text-slate-400 hover:text-slate-200">&gt;</button>
                         </div>
                     </div>
                 </div>
@@ -330,12 +354,41 @@
             const modal = document.getElementById('itemModal');
             if (show) {
                 document.getElementById('editId').value = ""; document.getElementById('formTitle').value = "";
+                document.getElementById('formType').value = "movie"; document.getElementById('formStatus').value = "plan";
+                document.getElementById('formSeason').value = ""; document.getElementById('formRating').value = "0";
+                document.getElementById('formNotes').value = ""; document.getElementById('formPriority').value = "1";
+                document.getElementById('formExternalLink').value = ""; document.getElementById('formCurrentEp').value = "0";
+                document.getElementById('formTotalEps').value = "12"; document.getElementById('formImageSourceType').value = "none";
+                uploadedBase64Buffer = ""; toggleFormFields(); toggleImageInputFields();
                 modal.classList.replace('hidden', 'flex');
             } else { modal.classList.replace('flex', 'hidden'); }
         }
 
         function toggleFormFields() {
             document.getElementById('animeOnlyFields').classList.toggle('hidden', document.getElementById('formType').value !== 'anime');
+        }
+
+        function toggleImageInputFields() {
+            const sourceType = document.getElementById('formImageSourceType').value;
+            document.getElementById('imageInputUrl').classList.toggle('hidden', sourceType !== 'url');
+            document.getElementById('imageInputFile').classList.toggle('hidden', sourceType !== 'file');
+        }
+
+        function handleImageFileUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxW = 350; let w = img.width, h = img.height;
+                    if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    uploadedBase64Buffer = canvas.toDataURL('image/jpeg', 0.65);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function editItem(id) {
@@ -347,6 +400,15 @@
             document.getElementById('formSeason').value = item.season || '';
             document.getElementById('formNotes').value = item.notes || '';
             document.getElementById('formPriority').value = item.priority || 1;
+            document.getElementById('formRating').value = item.rating || 0;
+            document.getElementById('formExternalLink').value = item.external_link || '';
+            
+            const coverType = item.cover_type || "none";
+            document.getElementById('formImageSourceType').value = coverType;
+            toggleImageInputFields();
+            if (coverType === 'url') document.getElementById('formImageUrl').value = item.cover_image || '';
+            else if (coverType === 'file') uploadedBase64Buffer = item.cover_image || '';
+
             if (item.type === 'anime') {
                 document.getElementById('formCurrentEp').value = item.current_ep;
                 document.getElementById('formTotalEps').value = item.total_eps;
@@ -358,61 +420,94 @@
         async function saveItem(e) {
             e.preventDefault();
             const editId = document.getElementById('editId').value;
-            const title = document.getElementById('formTitle').value;
+            const title = document.getElementById('formTitle').value.trim();
             const type = document.getElementById('formType').value;
             const status = document.getElementById('formStatus').value;
-            const season = document.getElementById('formSeason').value || 'TBD';
-            const notes = document.getElementById('formNotes').value;
+            const season = document.getElementById('formSeason').value.trim() || 'TBD';
+            const notes = document.getElementById('formNotes').value.trim();
             const priority = parseInt(document.getElementById('formPriority').value) || 1;
+            const rating = parseInt(document.getElementById('formRating').value) || 0;
+            const external_link = document.getElementById('formExternalLink').value.trim();
             const current_ep = type === 'anime' ? parseInt(document.getElementById('formCurrentEp').value) : 0;
             const total_eps = type === 'anime' ? parseInt(document.getElementById('formTotalEps').value) : 1;
+            const cover_type = document.getElementById('formImageSourceType').value;
+            let cover_image = cover_type === 'url' ? document.getElementById('formImageUrl').value.trim() : (cover_type === 'file' ? uploadedBase64Buffer : "");
 
-            const payload = { title, type, status, season, notes, priority, current_ep, total_eps, user_id: currentUser.id };
+            const payload = { title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
 
             if (editId) {
-                await supabase.from('watchlist').update(payload).eq('id', editId);
+                const { error } = await supabase.from('watchlist').update(payload).eq('id', editId);
+                if (error) showCustomAlert("Failed to update entry: " + error.message, "Error");
             } else {
-                await supabase.from('watchlist').insert([payload]);
+                const { error } = await supabase.from('watchlist').insert([payload]);
+                if (error) showCustomAlert("Failed to add entry: " + error.message, "Error");
             }
             toggleAddModal(false);
             fetchWatchlist();
         }
 
-        async function deleteItem(id) {
-            if (confirm("確定要刪除嗎？")) {
+        function deleteItem(id) {
+            const item = watchlist.find(i => i.id === id); if (!item) return;
+            showCustomConfirm(`Are you sure you want to delete "${item.title}"?`, "Delete Confirmation", async () => {
                 await supabase.from('watchlist').delete().eq('id', id);
                 fetchWatchlist();
-            }
+            });
         }
 
         async function changeEpisode(id, delta) {
             const item = watchlist.find(i => i.id === id); if (!item) return;
-            let newEp = item.current_ep + delta; if (newEp < 0) newEp = 0;
+            let newEp = item.current_ep + delta;
+            if (newEp < 0) newEp = 0;
+            if (item.total_eps && newEp > item.total_eps) newEp = item.total_eps;
+            
             await supabase.from('watchlist').update({ current_ep: newEp }).eq('id', id);
+            
+            if (item.total_eps && newEp === item.total_eps && item.status !== 'completed') {
+                showCustomConfirm(`🎉 You have completed "${item.title}"! Move it to the Completed board?`, "Series Completed", async () => {
+                    await supabase.from('watchlist').update({ status: 'completed' }).eq('id', id);
+                    fetchWatchlist();
+                });
+            }
             fetchWatchlist();
         }
     </script>
 
     <script>
-        let deferredPrompt; const installBtn = document.getElementById('pwaInstallBtn');
+        let deferredPrompt; 
+        const installBtn = document.getElementById('pwaInstallBtn');
+        
         const swContent = `
-            const CACHE_NAME = 'animovie-supabase-v1';
+            const CACHE_NAME = 'animovie-shared-v4';
             self.addEventListener('install', e => {
-                e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['/'])));
+                e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./', 'index.html'])));
             });
             self.addEventListener('fetch', e => {
                 e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
             });
         `;
         const swBlob = new Blob([swContent], { type: 'text/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register(URL.createObjectURL(swBlob));
+            navigator.serviceWorker.register(swUrl)
+            .then(() => console.log("PWA Engine Ready"))
+            .catch(err => console.log("PWA Register fail: ", err));
         }
+
         window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('hidden');
+            e.preventDefault(); 
+            deferredPrompt = e; 
+            installBtn.classList.remove('hidden');
         });
+
         installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt = null; installBtn.classList.add('hidden');
+            if (!deferredPrompt) return; 
+            deferredPrompt.prompt(); 
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                installBtn.classList.add('hidden');
+            }
+            deferredPrompt = null;
         });
     </script>
 </body>
