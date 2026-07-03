@@ -3,109 +3,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0b0f19">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22AniMovie%20Tracker%22,%22short_name%22:%22AniMovie%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230b0f19%22,%22theme_color%22:%22%230b0f19%22,%22icons%22:[{%22src%22:%22https://cdn-icons-png.flaticon.com/512/3658/3658959.png%22,%22sizes%22:%22512x512%22,%22type%22:%22image/png%22}]}">
-    
-    <title>AniMovie Tracker (Shared Cloud Edition)</title>
+    <title>AniMovie Tracker - Watchlist Kanban</title>
+    <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- PWA Manifest Definition -->
+    <link rel="manifest" href='data:application/json,{"name":"AniMovie Tracker","short_name":"AniMovie","start_url":"./index.html","display":"standalone","background_color":"#0b0f19","theme_color":"#6366f1","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3135/3135715.png","sizes":"192x192","type":"image/png"}]}'>
 
     <style>
-        body { font-family: 'Inter', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-        .dragging { opacity: 0.4; transform: scale(0.96); }
-        .scroll-snap-x { scroll-snap-type: x mandatory; }
-        .scroll-snap-align-center { scroll-snap-align: center; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Premium custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .dragging {
+            opacity: 0.4;
+            transform: scale(0.96);
+        }
+        .touch-action-none {
+            touch-action: none;
+        }
+        .scroll-snap-x {
+            scroll-snap-type: x mandatory;
+        }
+        .scroll-snap-align-center {
+            scroll-snap-align: center;
+        }
     </style>
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500">
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
-    <div id="appContainer" class="flex flex-col min-h-screen">
-        <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-40 px-4 py-3.5">
-            <div class="max-w-7xl mx-auto flex flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="bg-gradient-to-tr from-indigo-500 to-pink-500 p-2 rounded-xl shadow-lg">
-                        <i class="fa-solid fa-clapperboard text-white text-base"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-base sm:text-xl font-black bg-gradient-to-r from-white to-indigo-400 bg-clip-text text-transparent">AniMovie Tracker</h1>
-                        <p class="text-[10px] text-emerald-400 font-medium">☁️ Shared Cloud Realtime Sync Active</p>
-                    </div>
+    <!-- Top Nav Header -->
+    <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-40 px-4 py-3.5">
+        <div class="max-w-7xl mx-auto flex flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="bg-gradient-to-tr from-indigo-500 to-pink-500 p-2 sm:p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-clapperboard text-white text-base sm:text-xl"></i>
                 </div>
-                
-                <div class="flex items-center gap-2">
-                    <button id="pwaInstallBtn" class="hidden bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold px-3 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-lg active:scale-95 animate-pulse">
-                        <i class="fa-solid fa-download"></i> Install App
-                    </button>
-                    <button onclick="toggleAddModal(true)" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
-                        <i class="fa-solid fa-plus text-[10px]"></i> Add Title
-                    </button>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-400 bg-clip-text text-transparent">AniMovie Tracker</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-medium flex items-center gap-1">
+                        <span>Anime & Movie Kanban</span>
+                        <span id="sync-indicator" class="inline-block w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                    </p>
                 </div>
-            </div>
-        </header>
-
-        <section class="max-w-7xl mx-auto w-full px-4 pt-4 pb-2">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-indigo-950/50 text-indigo-400 text-sm"><i class="fa-solid fa-hourglass-start"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Plan</p><h3 id="stat-plan" class="text-base font-extrabold text-slate-100">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-blue-950/50 text-blue-400 text-sm"><i class="fa-solid fa-play"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Watching</p><h3 id="stat-watching" class="text-base font-extrabold text-slate-100">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-emerald-950/50 text-emerald-400 text-sm"><i class="fa-solid fa-circle-check"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Completed</p><h3 id="stat-completed" class="text-base font-extrabold text-slate-100">0</h3></div></div>
-                <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 flex items-center gap-3"><div class="p-2 rounded-xl bg-slate-800/50 text-slate-400 text-sm"><i class="fa-solid fa-box-archive"></i></div><div><p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">On Hold</p><h3 id="stat-hold" class="text-base font-extrabold text-slate-100">0</h3></div></div>
-            </div>
-        </section>
-
-        <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-4 overflow-hidden flex flex-col">
-            <div class="flex flex-col md:flex-row gap-4 overflow-x-auto pb-4 flex-grow items-stretch h-full min-h-[500px] scroll-snap-x">
-                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span><h2 class="font-extrabold text-xs text-slate-200">⏳ Plan to Watch</h2></div><span id="badge-plan" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-plan" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'plan')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
-                </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span><h2 class="font-extrabold text-xs text-slate-200">📺 Watching</h2></div><span id="badge-watching" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-watching" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'watching')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
-                </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><h2 class="font-extrabold text-xs text-slate-200">🎉 Completed</h2></div><span id="badge-completed" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-completed" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'completed')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
-                </div>
-                <div class="flex-1 min-w-[285px] md:min-w-[240px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-600"></span><h2 class="font-extrabold text-xs text-slate-200">📁 On Hold</h2></div><span id="badge-hold" class="bg-slate-900 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></div>
-                    <div id="col-hold" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'hold')" class="flex-grow overflow-y-auto space-y-3 min-h-[150px] p-1 rounded-xl"></div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <div id="itemModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="px-5 py-4 border-b border-slate-800/80 flex justify-between items-center bg-slate-950/40">
-                <h3 id="modalTitle" class="text-sm font-bold text-slate-100 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-500"></i> Add New Entry</h3>
-                <button onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-200 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-800/50"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             
-            <form onsubmit="saveItem(event)" class="p-5 space-y-4 overflow-y-auto">
-                <input type="hidden" id="editId" value="">
+            <div class="flex items-center gap-2">
+                <!-- Sync Settings Button -->
+                <button onclick="toggleSyncModal(true)" class="bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow transition-all active:scale-95" title="Gist Cloud Settings">
+                    <i class="fa-solid fa-cloud"></i>
+                </button>
+                <!-- Add Item Button -->
+                <button onclick="toggleAddModal(true)" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl shadow-lg shadow-indigo-600/20 active:scale-95 transition-all text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
+                    <i class="fa-solid fa-plus text-[10px] sm:text-xs"></i> Add Item
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Statistics / Quick Status Row -->
+    <section class="max-w-7xl mx-auto w-full px-4 pt-4 sm:pt-6 pb-2">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+                <div class="p-2 sm:p-3 rounded-xl bg-indigo-950/50 text-indigo-400 text-sm sm:text-lg"><i class="fa-solid fa-hourglass-start"></i></div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Title / Name</label>
-                    <input type="text" id="formTitle" required placeholder="e.g., LOOK BACK" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider">Plan to Watch</p>
+                    <h3 id="stat-plan" class="text-base sm:text-xl font-extrabold text-slate-100">0</h3>
                 </div>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+                <div class="p-2 sm:p-3 rounded-xl bg-blue-950/50 text-blue-400 text-sm sm:text-lg"><i class="fa-solid fa-play"></i></div>
+                <div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider">Watching</p>
+                    <h3 id="stat-watching" class="text-base sm:text-xl font-extrabold text-slate-100">0</h3>
+                </div>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+                <div class="p-2 sm:p-3 rounded-xl bg-emerald-950/50 text-emerald-400 text-sm sm:text-lg"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider">Completed</p>
+                    <h3 id="stat-completed" class="text-base sm:text-xl font-extrabold text-slate-100">0</h3>
+                </div>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+                <div class="p-2 sm:p-3 rounded-xl bg-slate-800/50 text-slate-400 text-sm sm:text-lg"><i class="fa-solid fa-box-archive"></i></div>
+                <div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider">On Hold</p>
+                    <h3 id="stat-hold" class="text-base sm:text-xl font-extrabold text-slate-100">0</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Kanban Board Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-4 sm:py-6 overflow-hidden flex flex-col">
+        <div class="flex flex-col md:flex-row gap-4 sm:gap-5 overflow-x-auto pb-4 flex-grow items-stretch h-full min-h-[500px] scroll-snap-x">
+            
+            <!-- Column 1: Plan to Watch -->
+            <div class="flex-1 min-w-[285px] md:min-w-[250px] lg:min-w-[280px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        <h2 class="font-extrabold text-slate-200 tracking-tight text-sm sm:text-base">⏳ Plan to Watch</h2>
+                    </div>
+                    <span id="badge-plan" class="bg-slate-900 text-slate-400 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="col-plan" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'plan')" class="flex-grow overflow-y-auto space-y-3 min-h-[180px] rounded-xl transition-colors duration-200 p-1">
+                </div>
+            </div>
+
+            <!-- Column 2: Watching -->
+            <div class="flex-1 min-w-[285px] md:min-w-[250px] lg:min-w-[280px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        <h2 class="font-extrabold text-slate-200 tracking-tight text-sm sm:text-base">📺 Watching</h2>
+                    </div>
+                    <span id="badge-watching" class="bg-slate-900 text-slate-400 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="col-watching" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'watching')" class="flex-grow overflow-y-auto space-y-3 min-h-[180px] rounded-xl transition-colors duration-200 p-1">
+                </div>
+            </div>
+
+            <!-- Column 3: Completed -->
+            <div class="flex-1 min-w-[285px] md:min-w-[250px] lg:min-w-[280px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <h2 class="font-extrabold text-slate-200 tracking-tight text-sm sm:text-base">🎉 Completed</h2>
+                    </div>
+                    <span id="badge-completed" class="bg-slate-900 text-slate-400 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="col-completed" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'completed')" class="flex-grow overflow-y-auto space-y-3 min-h-[180px] rounded-xl transition-colors duration-200 p-1">
+                </div>
+            </div>
+
+            <!-- Column 4: On Hold -->
+            <div class="flex-1 min-w-[285px] md:min-w-[250px] lg:min-w-[280px] bg-slate-950/50 border border-slate-900 rounded-2xl p-4 flex flex-col h-full scroll-snap-align-center">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-900/60">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                        <h2 class="font-extrabold text-slate-200 tracking-tight text-sm sm:text-base">📁 On Hold</h2>
+                    </div>
+                    <span id="badge-hold" class="bg-slate-900 text-slate-400 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="col-hold" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'hold')" class="flex-grow overflow-y-auto space-y-3 min-h-[180px] rounded-xl transition-colors duration-200 p-1">
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal: Add & Edit watchlist items -->
+    <div id="itemModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-slate-800/80 flex justify-between items-center bg-slate-950/40">
+                <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-indigo-500"></i> Add New Title
+                </h3>
+                <button onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-200 transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-800/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveItem(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="editId" value="">
+
+                <div>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Title / Name</label>
+                    <input type="text" id="formTitle" required placeholder="e.g., LOOK BACK / Inside Out 2" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-sm">
+                </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Type</label>
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Type</label>
                         <select id="formType" onchange="toggleFormFields()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                             <option value="movie">🎬 Movie</option>
                             <option value="anime">📺 Anime Series</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Status</label>
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Status</label>
                         <select id="formStatus" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                             <option value="plan">⏳ Plan to Watch</option>
                             <option value="watching">📺 Watching</option>
@@ -114,47 +211,59 @@
                         </select>
                     </div>
                 </div>
+
                 <div id="animeOnlyFields" class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Current Episode</label>
-                        <input type="number" id="formCurrentEp" min="0" value="0" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Current Ep</label>
+                        <input type="number" id="formCurrentEp" min="0" value="0" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Total Episodes</label>
-                        <input type="number" id="formTotalEps" min="0" value="12" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Total Eps (0 if unknown)</label>
+                        <input type="number" id="formTotalEps" min="0" value="12" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                     </div>
                 </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Priority Rank (1=Top)</label>
-                        <input type="number" id="formPriority" min="1" max="99" value="1" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-fire text-amber-500 text-[10px]"></i> Priority Rank (1 = Top)
+                        </label>
+                        <input type="number" id="formPriority" min="1" max="99" value="1" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Season / Release Year</label>
-                        <input type="text" id="formSeason" placeholder="e.g., Spring 2026" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Season / Release Year</label>
+                        <input type="text" id="formSeason" placeholder="e.g., Spring 2026 / 2026 Movie" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-sm">
                     </div>
                 </div>
+
                 <div class="space-y-2">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cover Design</label>
-                    <select id="formImageSourceType" onchange="toggleImageInputFields()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Cover Design</label>
+                    <select id="formImageSourceType" onchange="toggleImageInputFields()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                         <option value="none">✨ Auto-Generated Gradient</option>
                         <option value="url">🌐 Web Image URL</option>
-                        <option value="file">📁 Upload Local Image File</option>
+                        <option value="file">📁 Upload Local File</option>
                     </select>
+
                     <div id="imageInputUrl" class="hidden">
-                        <input type="url" id="formImageUrl" placeholder="Paste image link URL here..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                        <input type="url" id="formImageUrl" placeholder="Paste poster/image URL here..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-sm">
                     </div>
-                    <div id="imageInputFile" class="hidden">
-                        <input type="file" id="formImageFile" accept="image/*" onchange="handleImageFileUpload(event)" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-400 text-xs file:bg-slate-800 file:text-indigo-400 file:border-0 file:rounded file:px-2 file:py-1">
+
+                    <div id="imageInputFile" class="hidden space-y-1">
+                        <input type="file" id="formImageFile" accept="image/*" onchange="handleImageFileUpload(event)" class="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-400 focus:outline-none focus:border-indigo-500 text-xs file:mr-4 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-400 hover:file:bg-slate-700">
+                        <p class="text-[10px] text-indigo-400/80 italic"><i class="fa-solid fa-circle-info text-[9px]"></i> Images are compressed automatically to keep local storage compact.</p>
                     </div>
                 </div>
+
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">AniList / External Link</label>
-                    <input type="url" id="formExternalLink" placeholder="https://..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-indigo-400"></i> AniList / Letterboxd URL (Optional)
+                    </label>
+                    <input type="url" id="formExternalLink" placeholder="e.g., https://anilist.co/anime/... or https://letterboxd.com/film/..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-sm">
                 </div>
+
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Rating (1-5 Stars)</label>
-                    <select id="formRating" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm">
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Rating (1-5 Stars)</label>
+                    <select id="formRating" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
                         <option value="0">☆☆☆☆☆ (Not Rated)</option>
                         <option value="1">★☆☆☆☆</option>
                         <option value="2">★★☆☆☆</option>
@@ -163,153 +272,469 @@
                         <option value="5">★★★★★</option>
                     </select>
                 </div>
+
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">My Thoughts / Review Notes</label>
-                    <textarea id="formNotes" rows="2" placeholder="Write down your thoughts or summary..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 text-sm resize-none"></textarea>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">My Thoughts / Notes</label>
+                    <textarea id="formNotes" rows="2" placeholder="Write a short review or reminder thoughts..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-sm resize-none"></textarea>
                 </div>
+
                 <div class="pt-4 border-t border-slate-800/80 flex justify-end gap-3">
-                    <button type="button" onclick="toggleAddModal(false)" class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 font-bold rounded-xl text-xs text-white">Save Entry</button>
+                    <button type="button" onclick="toggleAddModal(false)" class="px-5 py-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl font-bold text-sm text-slate-300 transition-colors active:scale-95">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/10 text-sm transition-all active:scale-95">
+                        Save Item
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Modal: GitHub Gist Sync Configuration -->
+    <div id="syncModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+            <div class="px-5 py-4 border-b border-slate-800/80 flex justify-between items-center bg-slate-950/40">
+                <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i> Cloud Sync Settings (GitHub Gist)
+                </h3>
+                <button onclick="toggleSyncModal(false)" class="text-slate-400 hover:text-slate-200 transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-800/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    請填入你嘅 GitHub 安全設定。為保障隱私安全，呢個 Token 同 Gist ID 只會保存在你本機嘅 <strong class="text-slate-200">LocalStorage</strong>，唔會上傳去任何第三方伺服器。
+                </p>
+                <div>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">GitHub Personal Access Token</label>
+                    <input type="password" id="gistToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxx" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-700 focus:outline-none focus:border-indigo-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Gist ID</label>
+                    <input type="text" id="gistId" placeholder="一串英數組成的長亂碼" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-700 focus:outline-none focus:border-indigo-500 text-sm">
+                </div>
+
+                <!-- Sync Manual Operations -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="cloudPull()" class="py-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl font-bold text-xs text-indigo-400 flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Pull (從雲端下載)
+                    </button>
+                    <button onclick="cloudPush()" class="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-indigo-600/10">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Push (上傳備份)
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-5 py-4 bg-slate-950/40 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="clearSyncSettings()" class="text-xs text-red-400 hover:text-red-300 font-bold flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i> Clear Config</button>
+                <button onclick="saveSyncSettings()" class="px-5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold rounded-lg text-xs shadow transition-all active:scale-95">
+                    Save Config
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Box (Clean Premium Replacement for alert() & confirm()) -->
     <div id="customDialog" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-6 text-center space-y-4 shadow-2xl">
-            <h4 id="dialogTitle" class="text-base font-extrabold text-slate-100"></h4>
-            <p id="dialogMessage" class="text-xs text-slate-400 leading-relaxed"></p>
-            <div class="pt-2 flex gap-3 justify-center">
-                <button id="dialogBtnCancel" class="hidden px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300">Cancel</button>
-                <button id="dialogBtnConfirm" class="px-5 py-2 bg-indigo-600 font-bold rounded-xl text-xs text-white">Confirm</button>
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col p-6 animate-in fade-in zoom-in-95 duration-150">
+            <div class="text-center space-y-4">
+                <div id="dialogIcon" class="w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg"></div>
+                <h4 id="dialogTitle" class="text-base font-extrabold text-slate-100"></h4>
+                <p id="dialogMessage" class="text-xs text-slate-400 leading-relaxed"></p>
+                
+                <div class="pt-4 flex gap-3 justify-center">
+                    <button id="dialogBtnCancel" class="hidden px-4 py-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl font-bold text-xs text-slate-300 transition-all active:scale-95">
+                        Cancel
+                    </button>
+                    <button id="dialogBtnConfirm" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold rounded-xl text-xs shadow-lg transition-all active:scale-95">
+                        Confirm
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        // 🛠️ Insert your exact Supabase credentials here 🛠️
-        const SUPABASE_URL = "https://lpunamliuixuvtwfduhn.supabase.co";
-        // ⚠️ 記得之後把這裡換成你從 Supabase Dashboard 複製出來的真正 anon public key 喔！
-        const SUPABASE_ANON_KEY = "sb_publishable_sLPxOcFH2ixf7-MfRCOi1w_kTEHi3nB"; 
-        
-        // 修正衝突：變數改名為 supabaseClient
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        
+        /* Global Watchlist State */
         let watchlist = [];
-        let uploadedBase64Buffer = "";
+        let uploadedBase64Buffer = ""; 
 
-        function showCustomAlert(message, title = "System Notification") {
+        /* Seed data */
+        const initialSeedData = [
+            {
+                id: 1,
+                title: "LOOK BACK",
+                type: "movie",
+                status: "plan",
+                currentEp: 1,
+                totalEps: 1,
+                priority: 1,
+                season: "2024 Anime Movie",
+                rating: 5,
+                notes: "Tatsuki Fujimoto's absolute masterpiece. Deeply moving story about friendship and painting.",
+                coverType: "gradient",
+                coverImage: "",
+                externalLink: "https://letterboxd.com/film/look-back-2024/"
+            },
+            {
+                id: 2,
+                title: "Haikyu!! The Dumpster Battle",
+                type: "movie",
+                status: "completed",
+                currentEp: 1,
+                totalEps: 1,
+                priority: 2,
+                season: "2024 Movie",
+                rating: 5,
+                notes: "Karasuno vs Nekoma showdown. Peak dynamic cinematic action!",
+                coverType: "url",
+                coverImage: "https://images.unsplash.com/photo-1629752187687-3d3c7ea3a21b?auto=format&fit=crop&w=400&q=80",
+                externalLink: ""
+            }
+        ];
+
+        /* Load from LocalStorage */
+        function loadWatchlist() {
+            try {
+                const stored = localStorage.getItem('animovie_watchlist_en');
+                if (stored) {
+                    watchlist = JSON.parse(stored);
+                } else {
+                    watchlist = [...initialSeedData];
+                    saveToLocalStorage();
+                }
+            } catch (e) {
+                watchlist = [...initialSeedData];
+            }
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('animovie_watchlist_en', JSON.stringify(watchlist));
+            } catch (e) {
+                console.error("Failed to save", e);
+            }
+        }
+
+        /* Cover styling engine */
+        function generateCoverStyle(title) {
+            const colors = [
+                ["#3b82f6", "#1d4ed8"], ["#ec4899", "#be185d"], ["#8b5cf6", "#6d28d9"],
+                ["#10b981", "#047857"], ["#f59e0b", "#b45309"], ["#6366f1", "#4338ca"]
+            ];
+            let hash = 0;
+            for (let i = 0; i < title.length; i++) {
+                hash = title.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const index = Math.abs(hash) % colors.length;
+            const chosen = colors[index];
+            return `linear-gradient(135deg, ${chosen[0]} 0%, ${chosen[1]} 100%)`;
+        }
+
+        function showCustomAlert(message, title = "Notification", type = "success") {
             const dialog = document.getElementById('customDialog');
-            document.getElementById('dialogTitle').innerText = title;
-            document.getElementById('dialogMessage').innerText = message;
-            document.getElementById('dialogBtnCancel').classList.add('hidden');
-            document.getElementById('dialogBtnConfirm').onclick = () => dialog.classList.replace('flex', 'hidden');
-            dialog.classList.replace('hidden', 'flex');
+            const iconBox = document.getElementById('dialogIcon');
+            const titleBox = document.getElementById('dialogTitle');
+            const msgBox = document.getElementById('dialogMessage');
+            const btnCancel = document.getElementById('dialogBtnCancel');
+            const btnConfirm = document.getElementById('dialogBtnConfirm');
+
+            if (type === 'success') {
+                iconBox.className = "w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg bg-emerald-950/50 text-emerald-400 border border-emerald-800/40 animate-bounce";
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (type === 'warn') {
+                iconBox.className = "w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg bg-amber-950/50 text-amber-400 border border-amber-800/40 animate-pulse";
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                iconBox.className = "w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg bg-indigo-950/50 text-indigo-400 border border-indigo-800/40";
+                iconBox.innerHTML = '<i class="fa-solid fa-bell"></i>';
+            }
+
+            titleBox.innerText = title;
+            msgBox.innerText = message;
+            btnCancel.classList.add('hidden');
+            
+            btnConfirm.onclick = () => {
+                dialog.classList.remove('flex');
+                dialog.classList.add('hidden');
+            };
+
+            dialog.classList.remove('hidden');
+            dialog.classList.add('flex');
         }
 
         function showCustomConfirm(message, title, onConfirm) {
             const dialog = document.getElementById('customDialog');
-            document.getElementById('dialogTitle').innerText = title;
-            document.getElementById('dialogMessage').innerText = message;
+            const iconBox = document.getElementById('dialogIcon');
+            const titleBox = document.getElementById('dialogTitle');
+            const msgBox = document.getElementById('dialogMessage');
             const btnCancel = document.getElementById('dialogBtnCancel');
+            const btnConfirm = document.getElementById('dialogBtnConfirm');
+
+            iconBox.className = "w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg bg-pink-950/50 text-pink-400 border border-pink-800/40";
+            iconBox.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+
+            titleBox.innerText = title;
+            msgBox.innerText = message;
             btnCancel.classList.remove('hidden');
-            btnCancel.onclick = () => dialog.classList.replace('flex', 'hidden');
-            document.getElementById('dialogBtnConfirm').onclick = () => { dialog.classList.replace('flex', 'hidden'); onConfirm(); };
-            dialog.classList.replace('hidden', 'flex');
+
+            btnCancel.onclick = () => {
+                dialog.classList.remove('flex');
+                dialog.classList.add('hidden');
+            };
+
+            btnConfirm.onclick = () => {
+                dialog.classList.remove('flex');
+                dialog.classList.add('hidden');
+                onConfirm();
+            };
+
+            dialog.classList.remove('hidden');
+            dialog.classList.add('flex');
         }
 
-        // Initialize App Configuration on Load
-        window.onload = function() {
-            fetchWatchlist();
-            setupRealtimeSync();
-        };
+        /* Gist Sync Engine with local storage protection */
+        function getSyncConfig() {
+            return {
+                token: localStorage.getItem('animovie_gist_token') || "",
+                gistId: localStorage.getItem('animovie_gist_id') || ""
+            };
+        }
 
-        // Fetch Shared Watchlist Records from Database
-        async function fetchWatchlist() {
-            const { data, error } = await supabaseClient.from('watchlist').select('*').order('priority', { ascending: true });
-            if (!error && data) {
-                watchlist = data;
-                renderBoard();
-            } else if (error) {
-                console.error("Fetch data error:", error.message);
+        function updateSyncStatusIndicator() {
+            const config = getSyncConfig();
+            const indicator = document.getElementById('sync-indicator');
+            if (config.token && config.gistId) {
+                indicator.className = "inline-block w-1.5 h-1.5 rounded-full bg-emerald-500";
+                indicator.title = "Cloud Sync Configured";
+            } else {
+                indicator.className = "inline-block w-1.5 h-1.5 rounded-full bg-slate-500";
+                indicator.title = "Sync not configured";
             }
         }
 
-        // Setup Postgres Database Realtime Updates
-        function setupRealtimeSync() {
-            supabaseClient.channel('custom-all-channel')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'watchlist' }, () => {
-                fetchWatchlist();
-            })
-            .subscribe();
+        function toggleSyncModal(show) {
+            const modal = document.getElementById('syncModal');
+            if (show) {
+                const config = getSyncConfig();
+                document.getElementById('gistToken').value = config.token;
+                document.getElementById('gistId').value = config.gistId;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
         }
 
-        function generateCoverStyle(title) {
-            const colors = [["#3b82f6", "#1d4ed8"], ["#ec4899", "#be185d"], ["#8b5cf6", "#6d28d9"], ["#10b981", "#047857"]];
-            let hash = 0; for (let i = 0; i < title.length; i++) { hash = title.charCodeAt(i) + ((hash << 5) - hash); }
-            return `linear-gradient(135deg, ${colors[Math.abs(hash) % colors.length][0]} 0%, ${colors[Math.abs(hash) % colors.length][1]} 100%)`;
+        function saveSyncSettings() {
+            const token = document.getElementById('gistToken').value.trim();
+            const id = document.getElementById('gistId').value.trim();
+            
+            if (token) localStorage.setItem('animovie_gist_token', token);
+            if (id) localStorage.setItem('animovie_gist_id', id);
+            
+            updateSyncStatusIndicator();
+            toggleSyncModal(false);
+            showCustomAlert("✅ Cloud Sync Settings saved locally!");
+        }
+
+        function clearSyncSettings() {
+            localStorage.removeItem('animovie_gist_token');
+            localStorage.removeItem('animovie_gist_id');
+            document.getElementById('gistToken').value = "";
+            document.getElementById('gistId').value = "";
+            updateSyncStatusIndicator();
+            showCustomAlert("🗑️ Sync configurations deleted.", "Config Cleared", "warn");
+        }
+
+        async function cloudPull() {
+            const config = getSyncConfig();
+            if (!config.token || !config.gistId) {
+                showCustomAlert("⚠️ 請先設定你的 Token 同 Gist ID 呀！", "Configuration Missing", "warn");
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://api.github.com/gists/${config.gistId}`, {
+                    headers: { 'Authorization': `token ${config.token}` }
+                });
+                
+                if (!res.ok) throw new Error("Gist Fetch Failed");
+                
+                const data = await res.json();
+                if (data.files && data.files["watchlist.json"]) {
+                    const contentStr = data.files["watchlist.json"].content;
+                    watchlist = JSON.parse(contentStr);
+                    saveToLocalStorage();
+                    renderBoard();
+                    showCustomAlert("☁️ Successfully loaded tracker board data from GitHub cloud!", "Sync Completed");
+                    toggleSyncModal(false);
+                } else {
+                    showCustomAlert("⚠️ 找不到 'watchlist.json' 檔案在你的 Gist！", "File Not Found", "warn");
+                }
+            } catch (err) {
+                showCustomAlert(`❌ 下載失敗！請確認你的 Token 權限同 Gist ID 係咪入啱。`, "Sync Error", "warn");
+                console.error(err);
+            }
+        }
+
+        async function cloudPush() {
+            const config = getSyncConfig();
+            if (!config.token || !config.gistId) {
+                showCustomAlert("⚠️ 請先設定你的 Token 同 Gist ID 呀！", "Configuration Missing", "warn");
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://api.github.com/gists/${config.gistId}`, {
+                    method: 'PATCH',
+                    headers: { 
+                        'Authorization': `token ${config.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        files: {
+                            "watchlist.json": {
+                                content: JSON.stringify(watchlist)
+                            }
+                        }
+                    })
+                });
+
+                if (!res.ok) throw new Error("Gist Update Failed");
+                showCustomAlert("☁️ Successfully backed up your full watchlist data to GitHub Gist!", "Cloud Backup Saved");
+                toggleSyncModal(false);
+            } catch (err) {
+                showCustomAlert(`❌ 上傳備份失敗！請檢查你的 GitHub Access Token 係咪開啟了 'gist' 寫入權限。`, "Upload Error", "warn");
+                console.error(err);
+            }
         }
 
         function createCardHTML(item) {
             const card = document.createElement('div');
-            card.className = "bg-slate-900 border border-slate-800/80 rounded-xl overflow-hidden shadow-md flex flex-col cursor-grab active:cursor-grabbing relative group";
+            card.className = "bg-slate-900/95 border border-slate-800/80 rounded-xl overflow-hidden shadow-md hover:shadow-xl hover:border-slate-700/80 transition-all duration-200 cursor-grab active:cursor-grabbing flex flex-col group relative";
             card.setAttribute('draggable', 'true');
             card.setAttribute('id', `card-${item.id}`);
-            card.ondragstart = (e) => { e.dataTransfer.setData('text/plain', item.id); card.classList.add('dragging'); };
-            card.ondragend = () => card.classList.remove('dragging');
+            card.setAttribute('data-title', item.title.toLowerCase());
+            
+            card.ondragstart = (e) => {
+                e.dataTransfer.setData('text/plain', item.id);
+                card.classList.add('dragging');
+            };
+            card.ondragend = () => {
+                card.classList.remove('dragging');
+            };
 
-            let finalCoverStyle = ((item.cover_type === 'url' || item.cover_type === 'file') && item.cover_image) ? `background-image: url('${item.cover_image}'); background-size: cover; background-position: center;` : `background: ${generateCoverStyle(item.title)}`;
+            let finalCoverStyle = "";
+            if ((item.coverType === 'url' || item.coverType === 'file') && item.coverImage) {
+                finalCoverStyle = `background-image: url('${item.coverImage}'); background-size: cover; background-position: center;`;
+            } else {
+                finalCoverStyle = `background: ${generateCoverStyle(item.title)}`;
+            }
+
             const isAnime = item.type === 'anime';
+            const itemPriority = item.priority !== undefined ? item.priority : 99;
             
             let starsHTML = '';
-            for (let s = 1; s <= 5; s++) { starsHTML += s <= item.rating ? '<i class="fa-solid fa-star text-amber-400 text-[10px]"></i>' : '<i class="fa-regular fa-star text-slate-600 text-[10px]"></i>'; }
-            let finalLink = item.external_link || (isAnime ? `https://anilist.co/search/anime?search=${encodeURIComponent(item.title)}` : `https://letterboxd.com/search/${encodeURIComponent(item.title)}/`);
+            for (let s = 1; s <= 5; s++) {
+                if (s <= item.rating) {
+                    starsHTML += '<i class="fa-solid fa-star text-amber-400 text-[10px]"></i>';
+                } else {
+                    starsHTML += '<i class="fa-regular fa-star text-slate-600 text-[10px]"></i>';
+                }
+            }
+
+            let finalExternalLink = "";
+            if (item.externalLink && item.externalLink.trim() !== "") {
+                finalExternalLink = item.externalLink;
+            } else {
+                if (isAnime) {
+                    finalExternalLink = `https://anilist.co/search/anime?search=${encodeURIComponent(item.title)}`;
+                } else {
+                    finalExternalLink = `https://letterboxd.com/search/${encodeURIComponent(item.title)}/`;
+                }
+            }
 
             card.innerHTML = `
-                <div class="h-24 relative p-3 flex flex-col justify-between" style="${finalCoverStyle}">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 to-transparent"></div>
+                <div class="h-28 relative p-3 flex flex-col justify-between" style="${finalCoverStyle}">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/20 to-transparent"></div>
+                    
                     <div class="flex justify-between items-start z-10 w-full">
-                        <span class="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur bg-slate-900/85 ${isAnime ? 'text-blue-300' : 'text-emerald-300'}">${isAnime ? '📺 Anime' : '🎬 Movie'}</span>
-                        <div class="flex backdrop-blur bg-slate-900/80 px-1 py-0.5 rounded-md border border-slate-800">${starsHTML}</div>
+                        <div class="flex gap-1.5 items-center">
+                            <span class="text-[9px] sm:text-[10px] font-black px-2 sm:px-2.5 py-0.5 rounded-full uppercase tracking-wider backdrop-blur bg-slate-900/85 border border-slate-700/50 ${isAnime ? 'text-blue-300' : 'text-emerald-300'}">
+                                ${isAnime ? '📺 Anime' : '🎬 Movie'}
+                            </span>
+                            
+                            <a href="${finalExternalLink}" target="_blank" onclick="event.stopPropagation();" class="text-[9px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur flex items-center gap-1 transition-all border ${
+                                isAnime 
+                                ? 'bg-sky-950/90 border-sky-500/40 text-sky-300 hover:bg-sky-900' 
+                                : 'bg-orange-950/90 border-orange-500/40 text-orange-300 hover:bg-orange-900'
+                            }">
+                                <i class="${isAnime ? 'fa-solid fa-list-ul text-[8px]' : 'fa-solid fa-film text-[8px]'}"></i>
+                                ${item.externalLink ? 'Link ↗' : 'Find ↗'}
+                            </a>
+                        </div>
+                        
+                        <div class="flex gap-0.5 backdrop-blur bg-slate-900/80 px-1 py-0.5 sm:py-1 rounded-lg border border-slate-800/80">
+                            ${starsHTML}
+                        </div>
                     </div>
-                    <div class="z-10 flex justify-between items-end w-full">
-                        <p class="text-[9px] text-slate-300 truncate max-w-[120px]">${item.season || 'TBD'}</p>
-                        <span class="text-[9px] bg-indigo-600 text-white font-extrabold px-1.5 py-0.5 rounded-full">Rank: ${item.priority}</span>
+
+                    <div class="z-10 flex justify-between items-end">
+                        <p class="text-[9px] sm:text-[10px] font-medium text-slate-300 opacity-90">${item.season || 'TBD Season'}</p>
+                        <span class="text-[9px] sm:text-[10px] bg-indigo-600/90 text-white font-extrabold px-2 py-0.5 rounded-full shadow-md flex items-center gap-1">
+                            <i class="fa-solid fa-fire text-[8px]"></i> Priority: ${itemPriority}
+                        </span>
                     </div>
                 </div>
-                <div class="p-3 flex flex-col justify-between flex-grow">
+
+                <div class="p-3 sm:p-4 flex flex-col justify-between flex-grow">
                     <div>
-                        <div class="flex justify-between items-center gap-1">
-                            <h4 class="font-bold text-slate-100 text-xs sm:text-sm line-clamp-1 flex-1">${item.title}</h4>
-                            <a href="${finalLink}" target="_blank" class="text-[10px] text-indigo-400 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 italic">${item.notes ? `"${item.notes}"` : 'No review notes yet...'}</p>
+                        <h4 class="font-bold text-slate-100 text-xs sm:text-sm line-clamp-1 group-hover:text-indigo-400 transition-colors" title="${item.title}">${item.title}</h4>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-1 line-clamp-2 italic">
+                            ${item.notes ? `"${item.notes}"` : 'No review notes written yet...'}
+                        </p>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-800/80 flex flex-col gap-1 w-full">
+
+                    <div class="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-800/80 flex items-center justify-between">
                         ${isAnime ? `
-                            <div class="flex justify-between items-center text-[11px]">
-                                <span class="text-slate-400">Progress: <strong>${item.current_ep} / ${item.total_eps}</strong> eps</span>
-                                <span class="text-[10px] text-indigo-400 font-bold">${item.total_eps ? Math.round((item.current_ep/item.total_eps)*100) + '%' : '0%'}</span>
-                            </div>
-                            <div class="w-full bg-slate-950 h-1 rounded-full overflow-hidden mt-0.5">
-                                <div class="bg-indigo-500 h-full transition-all" style="width: ${item.total_eps ? (item.current_ep/item.total_eps)*100 : 0}%"></div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <button onclick="changeEpisode(${item.id}, -1)" class="w-6 h-6 bg-slate-950 hover:bg-slate-800 rounded text-xs text-slate-300">-</button>
-                                <button onclick="changeEpisode(${item.id}, 1)" class="w-6 h-6 bg-slate-950 hover:bg-slate-800 rounded text-xs text-slate-300">+</button>
+                            <div class="flex flex-col gap-1 w-full">
+                                <div class="flex justify-between items-center text-[11px] sm:text-xs">
+                                    <span class="text-slate-400 font-medium">Progress: <strong class="text-slate-200">${item.currentEp} / ${item.totalEps || '??'}</strong> eps</span>
+                                    <span class="text-[10px] text-indigo-400 font-bold">${item.totalEps ? Math.round((item.currentEp/item.totalEps)*100) + '%' : '??'}</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden mt-1 flex">
+                                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full transition-all duration-300" style="width: ${item.totalEps ? (item.currentEp/item.totalEps)*100 : 0}%"></div>
+                                </div>
+                                <div class="flex justify-between mt-2.5">
+                                    <div class="flex gap-1">
+                                        <button onclick="changeEpisode(${item.id}, -1)" class="w-7 h-7 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-300 transition-all active:scale-90"><i class="fa-solid fa-minus"></i></button>
+                                        <button onclick="changeEpisode(${item.id}, 1)" class="w-7 h-7 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-300 transition-all active:scale-90"><i class="fa-solid fa-plus"></i></button>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 uppercase self-center tracking-wider font-semibold">Quick Ep</span>
+                                </div>
                             </div>
                         ` : `
-                            <div class="text-[11px] text-slate-500 italic flex items-center gap-1"><i class="fa-solid fa-film text-[10px]"></i> Feature Film Length</div>
+                            <div class="flex items-center justify-between w-full">
+                                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-film text-emerald-500 text-[10px]"></i> Feature Film
+                                </span>
+                                <span class="text-[9px] sm:text-[10px] bg-slate-950 px-2 py-0.5 rounded text-slate-500 font-bold tracking-wider">1 EP</span>
+                            </div>
                         `}
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-800/80 flex justify-between items-center">
+
+                    <div class="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-800/80 flex justify-between items-center">
                         <div class="flex gap-1">
-                            <button onclick="editItem(${item.id})" class="text-xs text-slate-400 hover:text-slate-200"><i class="fa-solid fa-pencil"></i></button>
-                            <button onclick="deleteItem(${item.id})" class="text-xs text-slate-400 hover:text-red-400 ml-2.5"><i class="fa-solid fa-trash-can"></i></button>
+                            <button onclick="editItem(${item.id})" class="w-8 h-8 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded flex items-center justify-center text-xs transition-all active:scale-90"><i class="fa-solid fa-pencil"></i></button>
+                            <button onclick="deleteItem(${item.id})" class="w-8 h-8 hover:bg-red-950/40 text-slate-400 hover:text-red-400 rounded flex items-center justify-center text-xs transition-all active:scale-90"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
+
                         <div class="flex gap-1">
-                            <button onclick="shiftColumn(${item.id}, 'left')" class="px-1.5 py-0.5 bg-slate-950 border border-slate-800 rounded text-[10px] text-slate-400 hover:text-slate-200">&lt;</button>
-                            <button onclick="shiftColumn(${item.id}, 'right')" class="px-1.5 py-0.5 bg-slate-950 border border-slate-800 rounded text-[10px] text-slate-400 hover:text-slate-200">&gt;</button>
+                            <button onclick="shiftColumn(${item.id}, 'left')" class="w-7 h-7 bg-slate-950/60 hover:bg-slate-800 rounded text-slate-400 flex items-center justify-center text-xs transition-all active:scale-90"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button onclick="shiftColumn(${item.id}, 'right')" class="w-7 h-7 bg-slate-950/60 hover:bg-slate-800 rounded text-slate-400 flex items-center justify-center text-xs transition-all active:scale-90"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -318,13 +743,26 @@
         }
 
         function renderBoard() {
-            const cols = { plan: document.getElementById('col-plan'), watching: document.getElementById('col-watching'), completed: document.getElementById('col-completed'), hold: document.getElementById('col-hold') };
+            const sortedList = [...watchlist].sort((a, b) => {
+                const priorityA = a.priority !== undefined ? a.priority : 99;
+                const priorityB = b.priority !== undefined ? b.priority : 99;
+                return priorityA - priorityB;
+            });
+
+            const cols = {
+                plan: document.getElementById('col-plan'),
+                watching: document.getElementById('col-watching'),
+                completed: document.getElementById('col-completed'),
+                hold: document.getElementById('col-hold')
+            };
+
             Object.keys(cols).forEach(k => cols[k].innerHTML = '');
             const counters = { plan: 0, watching: 0, completed: 0, hold: 0 };
 
-            watchlist.forEach(item => {
+            sortedList.forEach(item => {
                 if (cols[item.status]) {
-                    cols[item.status].appendChild(createCardHTML(item));
+                    const card = createCardHTML(item);
+                    cols[item.status].appendChild(card);
                     counters[item.status]++;
                 }
             });
@@ -335,60 +773,109 @@
             });
         }
 
-        async function shiftColumn(id, direction) {
-            const item = watchlist.find(i => i.id === id); if (!item) return;
+        function shiftColumn(id, direction) {
+            const index = watchlist.findIndex(i => i.id === id);
+            if (index === -1) return;
+
             const stages = ['plan', 'watching', 'completed', 'hold'];
-            let currIdx = stages.indexOf(item.status);
-            if (direction === 'left' && currIdx > 0) item.status = stages[currIdx - 1];
-            else if (direction === 'right' && currIdx < stages.length - 1) item.status = stages[currIdx + 1];
+            let currIdx = stages.indexOf(watchlist[index].status);
             
-            await supabaseClient.from('watchlist').update({ status: item.status }).eq('id', id);
-            fetchWatchlist();
+            if (direction === 'left' && currIdx > 0) {
+                watchlist[index].status = stages[currIdx - 1];
+            } else if (direction === 'right' && currIdx < stages.length - 1) {
+                watchlist[index].status = stages[currIdx + 1];
+            }
+
+            saveToLocalStorage();
+            renderBoard();
         }
 
         function allowDrop(ev) { ev.preventDefault(); }
-        async function handleDrop(ev, newStatus) {
+
+        function handleDrop(ev, newStatus) {
             ev.preventDefault();
-            const itemId = parseInt(ev.dataTransfer.getData('text/plain'));
-            await supabaseClient.from('watchlist').update({ status: newStatus }).eq('id', itemId);
-            fetchWatchlist();
+            const itemId = ev.dataTransfer.getData('text/plain');
+            const index = watchlist.findIndex(i => i.id === parseInt(itemId));
+            
+            if (index !== -1 && watchlist[index].status !== newStatus) {
+                watchlist[index].status = newStatus;
+                saveToLocalStorage();
+                renderBoard();
+            }
         }
 
         function toggleAddModal(show) {
             const modal = document.getElementById('itemModal');
             if (show) {
-                document.getElementById('editId').value = ""; document.getElementById('formTitle').value = "";
-                document.getElementById('formType').value = "movie"; document.getElementById('formStatus').value = "plan";
-                document.getElementById('formSeason').value = ""; document.getElementById('formRating').value = "0";
-                document.getElementById('formNotes').value = ""; document.getElementById('formPriority').value = "1";
-                document.getElementById('formExternalLink').value = ""; document.getElementById('formCurrentEp').value = "0";
-                document.getElementById('formTotalEps').value = "12"; document.getElementById('formImageSourceType').value = "none";
-                uploadedBase64Buffer = ""; toggleFormFields(); toggleImageInputFields();
-                modal.classList.replace('hidden', 'flex');
-            } else { modal.classList.replace('flex', 'hidden'); }
+                document.getElementById('editId').value = "";
+                document.getElementById('formTitle').value = "";
+                document.getElementById('formType').value = "movie";
+                document.getElementById('formStatus').value = "plan";
+                document.getElementById('formSeason').value = "";
+                document.getElementById('formRating').value = "0";
+                document.getElementById('formNotes').value = "";
+                document.getElementById('formPriority').value = "1";
+                document.getElementById('formExternalLink').value = "";
+                document.getElementById('formCurrentEp').value = "0";
+                document.getElementById('formTotalEps').value = "1";
+                document.getElementById('formImageSourceType').value = "none";
+                uploadedBase64Buffer = "";
+                
+                document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-circle-plus text-indigo-500"></i> Add New Tracker Title';
+                toggleFormFields();
+                toggleImageInputFields();
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
         }
 
         function toggleFormFields() {
-            document.getElementById('animeOnlyFields').classList.toggle('hidden', document.getElementById('formType').value !== 'anime');
+            const type = document.getElementById('formType').value;
+            const animeFields = document.getElementById('animeOnlyFields');
+            if (type === 'anime') {
+                animeFields.classList.remove('hidden');
+            } else {
+                animeFields.classList.add('hidden');
+            }
         }
 
         function toggleImageInputFields() {
             const sourceType = document.getElementById('formImageSourceType').value;
-            document.getElementById('imageInputUrl').classList.toggle('hidden', sourceType !== 'url');
-            document.getElementById('imageInputFile').classList.toggle('hidden', sourceType !== 'file');
+            document.getElementById('imageInputUrl').classList.add('hidden');
+            document.getElementById('imageInputFile').classList.add('hidden');
+
+            if (sourceType === 'url') {
+                document.getElementById('imageInputUrl').classList.remove('hidden');
+            } else if (sourceType === 'file') {
+                document.getElementById('imageInputFile').classList.remove('hidden');
+            }
         }
 
         function handleImageFileUpload(e) {
-            const file = e.target.files[0]; if (!file) return;
+            const file = e.target.files[0];
+            if (!file) return;
+
             const reader = new FileReader();
             reader.onload = function(event) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxW = 350; let w = img.width, h = img.height;
+                    const maxW = 400;
+                    const maxH = 280;
+                    let w = img.width;
+                    let h = img.height;
+
                     if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
-                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    if (h > maxH) { w = Math.round((w * maxH) / h); h = maxH; }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    uploadedBase64Buffer = canvas.toDataURL('image/jpeg', 0.65);
+                    uploadedBase64Buffer = canvas.toDataURL('image/jpeg', 0.7);
                 };
                 img.src = event.target.result;
             };
@@ -396,95 +883,158 @@
         }
 
         function editItem(id) {
-            const item = watchlist.find(i => i.id === id); if (!item) return;
+            const item = watchlist.find(i => i.id === id);
+            if (!item) return;
+
             document.getElementById('editId').value = item.id;
             document.getElementById('formTitle').value = item.title;
             document.getElementById('formType').value = item.type;
             document.getElementById('formStatus').value = item.status;
             document.getElementById('formSeason').value = item.season || '';
-            document.getElementById('formNotes').value = item.notes || '';
-            document.getElementById('formPriority').value = item.priority || 1;
             document.getElementById('formRating').value = item.rating || 0;
-            document.getElementById('formExternalLink').value = item.external_link || '';
-            
-            const coverType = item.cover_type || "none";
-            document.getElementById('formImageSourceType').value = coverType;
-            toggleImageInputFields();
-            if (coverType === 'url') document.getElementById('formImageUrl').value = item.cover_image || '';
-            else if (coverType === 'file') uploadedBase64Buffer = item.cover_image || '';
+            document.getElementById('formNotes').value = item.notes || '';
+            document.getElementById('formPriority').value = item.priority !== undefined ? item.priority : 1;
+            document.getElementById('formExternalLink').value = item.externalLink || '';
+            document.getElementById('formCurrentEp').value = item.currentEp || 0;
+            document.getElementById('formTotalEps').value = item.totalEps || 0;
 
-            if (item.type === 'anime') {
-                document.getElementById('formCurrentEp').value = item.current_ep;
-                document.getElementById('formTotalEps').value = item.total_eps;
+            const coverType = item.coverType || "none";
+            document.getElementById('formImageSourceType').value = coverType;
+
+            toggleImageInputFields();
+            if (coverType === 'url') {
+                document.getElementById('formImageUrl').value = item.coverImage || '';
+            } else if (coverType === 'file') {
+                uploadedBase64Buffer = item.coverImage || ''; 
             }
+
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pencil text-indigo-500"></i> Edit Watchlist Title';
             toggleFormFields();
-            document.getElementById('itemModal').classList.replace('hidden', 'flex');
+
+            const modal = document.getElementById('itemModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        async function saveItem(e) {
+        function saveItem(e) {
             e.preventDefault();
             const editId = document.getElementById('editId').value;
             const title = document.getElementById('formTitle').value.trim();
             const type = document.getElementById('formType').value;
             const status = document.getElementById('formStatus').value;
-            const season = document.getElementById('formSeason').value.trim() || 'TBD';
+            const season = document.getElementById('formSeason').value.trim() || (type === 'movie' ? 'Feature Film' : 'New Season');
+            const rating = parseInt(document.getElementById('formRating').value);
             const notes = document.getElementById('formNotes').value.trim();
             const priority = parseInt(document.getElementById('formPriority').value) || 1;
-            const rating = parseInt(document.getElementById('formRating').value) || 0;
-            const external_link = document.getElementById('formExternalLink').value.trim();
-            const current_ep = type === 'anime' ? parseInt(document.getElementById('formCurrentEp').value) : 0;
-            const total_eps = type === 'anime' ? parseInt(document.getElementById('formTotalEps').value) : 1;
-            const cover_type = document.getElementById('formImageSourceType').value;
-            let cover_image = cover_type === 'url' ? document.getElementById('formImageUrl').value.trim() : (cover_type === 'file' ? uploadedBase64Buffer : "");
+            const externalLink = document.getElementById('formExternalLink').value.trim();
+
+            let currentEp = 0;
+            let totalEps = 1;
+
+            if (type === 'anime') {
+                currentEp = parseInt(document.getElementById('formCurrentEp').value) || 0;
+                totalEps = parseInt(document.getElementById('formTotalEps').value) || 0;
+            }
+
+            const coverType = document.getElementById('formImageSourceType').value;
+            let coverImage = "";
+
+            if (coverType === 'url') {
+                coverImage = document.getElementById('formImageUrl').value.trim();
+            } else if (coverType === 'file') {
+                coverImage = uploadedBase64Buffer;
+            }
 
             if (editId) {
-                // 更新現有資料
-                const payload = { title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
-                const { error } = await supabaseClient.from('watchlist').update(payload).eq('id', editId);
-                if (error) showCustomAlert("Failed to update entry: " + error.message, "Error");
+                const index = watchlist.findIndex(i => i.id === parseInt(editId));
+                if (index !== -1) {
+                    watchlist[index] = {
+                        ...watchlist[index],
+                        title, type, status, season, rating, notes, currentEp, totalEps, priority, coverType, coverImage, externalLink
+                    };
+                }
+                showCustomAlert(`✅ Successfully updated "${title}"!`);
             } else {
-                // 新增資料：手動補上隨機且唯一的數字 id 欄位，解決資料庫未開啟自增的 Bug
-                const newId = Math.floor(Date.now() / 1000) + Math.floor(Math.random() * 1000);
-                const payload = { id: newId, title, type, status, season, notes, priority, rating, external_link, current_ep, total_eps, cover_type, cover_image };
-                
-                const { error } = await supabaseClient.from('watchlist').insert([payload]);
-                if (error) showCustomAlert("Failed to add entry: " + error.message, "Error");
+                const newItem = {
+                    id: Date.now(),
+                    title, type, status, season, rating, notes, currentEp, totalEps, priority, coverType, coverImage, externalLink
+                };
+                watchlist.push(newItem);
+                showCustomAlert(`🎉 Added "${title}" to your board!`);
             }
+
+            saveToLocalStorage();
+            renderBoard();
             toggleAddModal(false);
-            fetchWatchlist();
         }
 
         function deleteItem(id) {
-            const item = watchlist.find(i => i.id === id); if (!item) return;
-            showCustomConfirm(`Are you sure you want to delete "${item.title}"?`, "Delete Confirmation", async () => {
-                await supabaseClient.from('watchlist').delete().eq('id', id);
-                fetchWatchlist();
-            });
+            const item = watchlist.find(i => i.id === id);
+            if (!item) return;
+
+            showCustomConfirm(
+                `Are you sure you want to delete "${item.title}" from your board? This action cannot be undone.`, 
+                "Delete Confirmation", 
+                () => {
+                    watchlist = watchlist.filter(i => i.id !== id);
+                    saveToLocalStorage();
+                    renderBoard();
+                    showCustomAlert(`🗑️ Removed "${item.title}" from watchlist!`, "Deleted", "warn");
+                }
+            );
         }
 
-        async function changeEpisode(id, delta) {
-            const item = watchlist.find(i => i.id === id); if (!item) return;
-            let newEp = item.current_ep + delta;
+        function changeEpisode(id, delta) {
+            const index = watchlist.findIndex(i => i.id === id);
+            if (index === -1) return;
+
+            const item = watchlist[index];
+            let newEp = (item.currentEp || 0) + delta;
+
             if (newEp < 0) newEp = 0;
-            if (item.total_eps && newEp > item.total_eps) newEp = item.total_eps;
-            
-            await supabaseClient.from('watchlist').update({ current_ep: newEp }).eq('id', id);
-            
-            if (item.total_eps && newEp === item.total_eps && item.status !== 'completed') {
-                showCustomConfirm(`🎉 You have completed "${item.title}"! Move it to the Completed board?`, "Series Completed", async () => {
-                    await supabaseClient.from('watchlist').update({ status: 'completed' }).eq('id', id);
-                    fetchWatchlist();
-                });
+            if (item.totalEps && newEp > item.totalEps) {
+                newEp = item.totalEps;
             }
-            fetchWatchlist();
-        }
-    </script>
 
-    <script>
-        // 標準 PWA Service Worker 註冊，解決 blob 協定不支援的問題
+            watchlist[index].currentEp = newEp;
+
+            if (item.totalEps && newEp === item.totalEps && item.status !== 'completed') {
+                showCustomConfirm(
+                    `🎉 You have finished watching all episodes of "${item.title}"! Move to "Completed" status?`, 
+                    "Series Completed!", 
+                    () => {
+                        watchlist[index].status = 'completed';
+                        saveToLocalStorage();
+                        renderBoard();
+                    }
+                );
+            }
+
+            saveToLocalStorage();
+            renderBoard();
+        }
+
+        window.onload = function() {
+            loadWatchlist();
+            updateSyncStatusIndicator();
+            renderBoard();
+        };
+
+        /* Safe PWA blob register */
+        const swCode = `
+            const CACHE_NAME = 'animovie-pwa-v2';
+            self.addEventListener('install', (e) => {
+                e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
+            });
+            self.addEventListener('fetch', (e) => {
+                e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+            });
+        `;
+        const blob = new Blob([swCode], { type: 'text/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('data:text/javascript,console.log("PWA Active");')
-            .catch(e => console.log("SW Registration failed:", e));
+            navigator.serviceWorker.register(swUrl).catch(e => console.log("PWA service worker registration bypassed inside editor environment.", e));
         }
     </script>
 </body>
